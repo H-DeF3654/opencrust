@@ -218,10 +218,14 @@ OpenCrust 专门为需要访问私有数据并进行外部通信的“全天候�
 向任意 channel 发送文件，然后回复 `!ingest` 进行存储。使用 `!ingest replace` 覆盖已有版本。
 
 ```bash
-# 通过 REST API
-curl -X POST http://localhost:8080/api/ingest \
-  -F "file=@report.pdf" \
-  -F "session_id=default"
+# 先创建一个 session
+SESSION=$(curl -s -X POST http://localhost:3888/api/sessions \
+  -H "Content-Type: application/json" \
+  -d '{}' | jq -r '.session_id')
+
+# 再把文件上传到这个 session
+curl -X POST "http://localhost:3888/api/sessions/$SESSION/upload" \
+  -F "file=@report.pdf"
 ```
 
 **支持的文件类型：** PDF、Markdown、纯文本、CSV、JSON、HTML 以及源代码（`.rs`、`.py`、`.js`、`.ts`、`.go`、`.java`、`.toml`、`.yaml`）

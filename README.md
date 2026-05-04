@@ -217,10 +217,14 @@ Ingest documents into the agent's knowledge base — the agent automatically ret
 Send a file to any channel, then reply `!ingest` to store it. Use `!ingest replace` to overwrite an existing version.
 
 ```bash
-# Via REST API
-curl -X POST http://localhost:8080/api/ingest \
-  -F "file=@report.pdf" \
-  -F "session_id=default"
+# Create a session first
+SESSION=$(curl -s -X POST http://localhost:3888/api/sessions \
+  -H "Content-Type: application/json" \
+  -d '{}' | jq -r '.session_id')
+
+# Upload the file to that session
+curl -X POST "http://localhost:3888/api/sessions/$SESSION/upload" \
+  -F "file=@report.pdf"
 ```
 
 **Supported file types:** PDF, Markdown, plain text, CSV, JSON, HTML, and source code (`.rs`, `.py`, `.js`, `.ts`, `.go`, `.java`, `.toml`, `.yaml`)

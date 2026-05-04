@@ -216,10 +216,14 @@ OpenCrust ถูกออกแบบสำหรับ AI agent ที่ทำ
 ส่งไฟล์ไปยัง channel ใดก็ได้ แล้วพิมพ์ `!ingest` เพื่อบันทึก ใช้ `!ingest replace` เพื่อแทนที่เวอร์ชันที่มีอยู่
 
 ```bash
-# ผ่าน REST API
-curl -X POST http://localhost:8080/api/ingest \
-  -F "file=@report.pdf" \
-  -F "session_id=default"
+# สร้าง session ก่อน
+SESSION=$(curl -s -X POST http://localhost:3888/api/sessions \
+  -H "Content-Type: application/json" \
+  -d '{}' | jq -r '.session_id')
+
+# จากนั้นอัปโหลดไฟล์เข้า session นั้น
+curl -X POST "http://localhost:3888/api/sessions/$SESSION/upload" \
+  -F "file=@report.pdf"
 ```
 
 **ประเภทไฟล์ที่รองรับ:** PDF, Markdown, plain text, CSV, JSON, HTML และ source code (`.rs`, `.py`, `.js`, `.ts`, `.go`, `.java`, `.toml`, `.yaml`)

@@ -216,10 +216,14 @@ Documents को agent के knowledge base में ingest करें — a
 किसी भी channel पर file भेजें, फिर store करने के लिए `!ingest` reply करें। Existing version को overwrite करने के लिए `!ingest replace` use करें।
 
 ```bash
-# REST API के through
-curl -X POST http://localhost:8080/api/ingest \
-  -F "file=@report.pdf" \
-  -F "session_id=default"
+# पहले session बनाएं
+SESSION=$(curl -s -X POST http://localhost:3888/api/sessions \
+  -H "Content-Type: application/json" \
+  -d '{}' | jq -r '.session_id')
+
+# फिर file को उसी session में upload करें
+curl -X POST "http://localhost:3888/api/sessions/$SESSION/upload" \
+  -F "file=@report.pdf"
 ```
 
 **Supported file types:** PDF, Markdown, plain text, CSV, JSON, HTML, और source code (`.rs`, `.py`, `.js`, `.ts`, `.go`, `.java`, `.toml`, `.yaml`)
