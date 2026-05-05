@@ -10,6 +10,7 @@ use tokio::process::Command;
 use tokio::sync::RwLock;
 use tracing::{info, warn};
 
+use super::content_summary::{summarize_prompt_message_content, summarize_resource_contents};
 use super::tool_bridge::McpTool;
 use crate::tools::Tool;
 
@@ -331,10 +332,7 @@ impl McpManager {
         let text_parts: Vec<String> = result
             .contents
             .into_iter()
-            .filter_map(|c| match c {
-                rmcp::model::ResourceContents::TextResourceContents { text, .. } => Some(text),
-                _ => None,
-            })
+            .map(|content| summarize_resource_contents(&content))
             .collect();
 
         Ok(text_parts.join("\n"))
@@ -403,10 +401,7 @@ impl McpManager {
                     rmcp::model::PromptMessageRole::User => "user",
                     rmcp::model::PromptMessageRole::Assistant => "assistant",
                 };
-                let text = match m.content {
-                    rmcp::model::PromptMessageContent::Text { text } => text,
-                    _ => "(non-text content)".to_string(),
-                };
+                let text = summarize_prompt_message_content(&m.content);
                 format!("[{role}] {text}")
             })
             .collect();

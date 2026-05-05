@@ -1,3 +1,4 @@
+mod content_summary;
 mod manager;
 mod resource_tool;
 mod tool_bridge;

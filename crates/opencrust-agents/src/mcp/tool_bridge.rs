@@ -3,10 +3,11 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use opencrust_common::Result;
-use rmcp::model::{CallToolRequestParams, RawContent};
+use rmcp::model::CallToolRequestParams;
 use rmcp::service::{Peer, RoleClient};
 use serde_json::Value;
 
+use super::content_summary::summarize_raw_content;
 use crate::tools::{Tool, ToolContext, ToolOutput};
 
 /// Bridges a single MCP server tool into the opencrust `Tool` trait.
@@ -86,18 +87,9 @@ impl Tool for McpTool {
             })?
             .map_err(|e| opencrust_common::Error::Mcp(format!("call_tool failed: {e}")))?;
 
-        // Convert MCP Content items to a single text output
         let mut text_parts = Vec::new();
         for content in &result.content {
-            match &content.raw {
-                RawContent::Text(text_content) => {
-                    text_parts.push(text_content.text.to_string());
-                }
-                _ => {
-                    // For non-text content, include a placeholder
-                    text_parts.push("[non-text content]".to_string());
-                }
-            }
+            text_parts.push(summarize_raw_content(&content.raw));
         }
 
         let output_text = text_parts.join("\n");
